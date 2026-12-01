@@ -2,7 +2,7 @@
 
 성경 말씀을 읽고 묵상한 기록을 모은 읽기 전용 아카이브입니다.
 
-- https://lcolcolco.github.io/meditation/
+- https://lcolcolco.github.io/Meditation/
 
 ## 구성
 
