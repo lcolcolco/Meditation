@@ -616,7 +616,8 @@
     siteTaglineEl.textContent = u.tagline;
     postCountEl.textContent = u.count(POSTS.length);
     siteFootEl.textContent = u.foot;
-    noscriptEl.textContent = u.noscript;
+    // <noscript> 안의 요소는 스크립트가 켜져 있으면 DOM에 없다(그때는 어차피 보이지 않는다).
+    if (noscriptEl) noscriptEl.textContent = u.noscript;
     langButtons.forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
