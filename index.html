@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>말씀 묵상</title>
-<meta name="description" content="성경 말씀을 읽고 묵상한 기록을 모은 아카이브입니다." />
+<meta name="description" content="성경 말씀을 읽고 묵상한 기록을 모은 아카이브입니다. 한국어·영어·중국어로 읽을 수 있습니다." />
 <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#151310" media="(prefers-color-scheme: dark)" />
 <meta property="og:type" content="website" />
@@ -66,10 +66,14 @@
     padding-right: max(20px, env(safe-area-inset-right));
   }
 
-  /* ── 머리말 ───────────────────────────── */
-  .site-head { padding: 2px 2px 22px; }
+  /* ── 머리말 + 언어 전환 ───────────────── */
+  .site-head {
+    position: relative;
+    padding: 2px 2px 22px;
+    padding-right: 126px;
+  }
   .site-head h1 {
-    margin: 0;
+    margin: 4px 0 0;
     font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.025em;
@@ -82,6 +86,47 @@
     letter-spacing: -0.01em;
   }
   .site-head p .sep { margin: 0 6px; opacity: .5; }
+
+  .lang-switch {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(70, 52, 28, .05);
+  }
+  .lang-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 26px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .5;
+    filter: grayscale(1);
+    transition: opacity .15s ease, filter .15s ease, background-color .15s ease;
+  }
+  .lang-btn:hover { opacity: .85; filter: grayscale(0); background: var(--band); }
+  .lang-btn[aria-pressed="true"] {
+    opacity: 1;
+    filter: none;
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
 
   /* ── 카드 목록 ────────────────────────── */
   .cards {
@@ -192,8 +237,16 @@
     letter-spacing: -0.025em;
     word-break: keep-all;
   }
+  .lede-label {
+    margin: 18px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    opacity: .85;
+  }
   .lede {
-    margin: 15px 0 0;
+    margin: 5px 0 0;
     padding-left: 13px;
     border-left: 2px solid var(--accent-soft);
     font-size: 14.5px;
@@ -233,6 +286,20 @@
     word-break: keep-all;
   }
 
+  /* 중국어는 단어 사이 줄바꿈을 막는 keep-all을 쓰면 한 줄이 넘칠 수 있어 normal로 푼다 */
+  html[lang="zh-Hans"] .card-title,
+  html[lang="zh-Hans"] .post-head h2,
+  html[lang="zh-Hans"] .lede,
+  html[lang="zh-Hans"] .prose p,
+  html[lang="zh-Hans"] .verses { word-break: normal; }
+  html[lang="zh-Hans"] .prose p { line-height: 1.95; letter-spacing: 0; }
+  html[lang="zh-Hans"] .verses { letter-spacing: 0; }
+  html[lang="en"] .card-title,
+  html[lang="en"] .post-head h2,
+  html[lang="en"] .lede,
+  html[lang="en"] .prose p,
+  html[lang="en"] .verses { word-break: normal; letter-spacing: 0; }
+
   .site-foot {
     margin: 44px 0 0;
     text-align: center;
@@ -244,7 +311,9 @@
 
   @media (max-width: 420px) {
     .wrap { padding-top: 22px; }
-    .site-head h1 { font-size: 22px; }
+    .site-head { padding-right: 116px; }
+    .site-head h1 { font-size: 22px; margin-top: 2px; }
+    .lang-btn { width: 30px; height: 25px; font-size: 14px; }
     .thumb { width: 68px; height: 68px; flex-basis: 68px; }
     .card-title { font-size: 15px; }
     .post-head { padding: 22px 18px 20px; }
@@ -260,18 +329,23 @@
 <body>
   <div class="wrap">
     <header class="site-head">
-      <h1>말씀 묵상</h1>
-      <p><span id="post-count"></span><span class="sep">·</span>말씀 앞에 머문 기록</p>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" title="한국어" aria-label="한국어"><span aria-hidden="true">🇰🇷</span></button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English" aria-label="English"><span aria-hidden="true">🇺🇸</span></button>
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false" title="中文" aria-label="中文"><span aria-hidden="true">🇨🇳</span></button>
+      </div>
+      <h1 id="site-title">말씀 묵상</h1>
+      <p><span id="post-count"></span><span class="sep">·</span><span id="site-tagline">말씀 앞에 머문 기록</span></p>
     </header>
 
     <main id="home-view">
       <ul class="cards" id="cards"></ul>
-      <noscript><p class="noscript">이 아카이브를 보시려면 자바스크립트를 켜 주세요.</p></noscript>
+      <noscript><p class="noscript" id="noscript-msg">이 아카이브를 보시려면 자바스크립트를 켜 주세요.</p></noscript>
     </main>
 
     <main id="post-view" hidden></main>
 
-    <footer class="site-foot">말씀 묵상 · 2026</footer>
+    <footer class="site-foot" id="site-foot">말씀 묵상 · 2026</footer>
   </div>
 
 <script>
@@ -279,85 +353,232 @@
       {
             "id": "isa55",
             "dateShort": "2026.11.29",
-            "dateFull": "2026년 11월 29일 (일)",
-            "ref": "이사야서 55장 1~3, 8~9, 12절",
-            "refShort": "이사야서 55장",
-            "title": "값없이 주시는 은혜로의 초대",
-            "summary": "먹고 마시는 수고에서 벗어나 주님의 초청에 귀 기울일 때, 비로소 배부르고 기쁨과 평안이 넘치는 은혜의 삶이 시작됩니다.",
-            "image": "",
-            "meditation": "사람이란... 먹기 위해 시는 것인지 살기 위해 먹는 것인지 모두 목말라하고 먹고도 허기가 진다. 이러한 사람들에게 주님이 말씀하신다. 먹는 문제에 애쓰며 수고하는 사람들아. 들어라. 나에게 와서 귀기울여 들어라! 명령이 아니고 초청하고 계신다. 좋은 것을 주시려고 부르신다. ‘그러면= 들으면’ (2,3절) 우리가 배불리 먹고 마음까지도 즐겁게 된다고 하신다. 이것이 바로 ‘은혜’로 사는 삶이다.\n\n내 생각과 내 길과 다르고 높으신 하나님의 길과 생각을 따르는 삶으로의 초청. 응하고 따라보면 안다. 경험적으로나 심령적으로 그 선택이 얼마나 배부르고 기름지고 기쁘고 평안한 삶인지... 늘상이 선물같은 삶...\n\n수고하고 무거운 짐진 자들아 다 내게로 오라. 내가 너희를 쉬게 하리라. 주님이 간절히 부르실 때 누가 듣지 못했다고 핑게할 수 있겠습니까. 오 주여. 이 세대의 주의 백성들을 불쌍히 여기사 그 음성 들리게 하시고 어서 속히 돌아오게 하소서 🙏",
-            "scripture": "[1] 너희 모든 목마른 사람들아, 어서 물로 나오너라. 돈이 없는 사람도 오너라. 너희는 와서 사서 먹되, 돈도 내지 말고 값도 지불하지 말고 포도주와 젖을 사거라.\n[2] 어찌하여 너희는 양식을 얻지도 못하면서 돈을 지불하며, 배부르게 하여 주지도 못하는데, 그것 때문에 수고하느냐? “들어라, 내가 하는 말을 들어라. 그리하면 너희가 좋은 것을 먹으며, 기름진 것으로 너희 마음이 즐거울 것이다.\n[3] 너희는 귀를 기울이고, 나에게 와서 들어라. 그러면 너희 영혼이 살 것이다. 내가 너희와 영원한 언약을 맺겠으니, 이것은 곧 다윗에게 베푼 나의 확실한 은혜다.\n[8] “나의 생각은 너희의 생각과 다르며, 너희의 길은 나의 길과 다르다.” 주님께서 하신 말씀이다.\n[9] “하늘이 땅보다 높듯이, 나의 길은 너희의 길보다 높으며, 나의 생각은 너희의 생각보다 높다.\n[12] 참으로 너희는 기뻐하면서 바빌론을 떠날 것이며, 평안히 인도받아 나아올 것이다. 산과 언덕이 너희 앞에서 소리 높여 노래하며, 들의 모든 나무가 손뼉을 칠 것이다.",
+            "iso": "2026-11-29",
             "imgW": 1122,
             "imgH": 1402,
-            "iso": "2026-11-29"
+            "ko": {
+                  "dateFull": "2026년 11월 29일 (일)",
+                  "ref": "이사야서 55장 1~3, 8~9, 12절",
+                  "refShort": "이사야서 55장",
+                  "title": "값없이 주시는 은혜로의 초대",
+                  "summary": "먹고 마시는 수고에서 벗어나 주님의 초청에 귀 기울일 때, 비로소 배부르고 기쁨과 평안이 넘치는 은혜의 삶이 시작됩니다.",
+                  "meditation": "사람이란... 먹기 위해 시는 것인지 살기 위해 먹는 것인지 모두 목말라하고 먹고도 허기가 진다. 이러한 사람들에게 주님이 말씀하신다. 먹는 문제에 애쓰며 수고하는 사람들아. 들어라. 나에게 와서 귀기울여 들어라! 명령이 아니고 초청하고 계신다. 좋은 것을 주시려고 부르신다. ‘그러면= 들으면’ (2,3절) 우리가 배불리 먹고 마음까지도 즐겁게 된다고 하신다. 이것이 바로 ‘은혜’로 사는 삶이다.\n\n내 생각과 내 길과 다르고 높으신 하나님의 길과 생각을 따르는 삶으로의 초청. 응하고 따라보면 안다. 경험적으로나 심령적으로 그 선택이 얼마나 배부르고 기름지고 기쁘고 평안한 삶인지... 늘상이 선물같은 삶...\n\n수고하고 무거운 짐진 자들아 다 내게로 오라. 내가 너희를 쉬게 하리라. 주님이 간절히 부르실 때 누가 듣지 못했다고 핑게할 수 있겠습니까. 오 주여. 이 세대의 주의 백성들을 불쌍히 여기사 그 음성 들리게 하시고 어서 속히 돌아오게 하소서 🙏",
+                  "scripture": "[1] 너희 모든 목마른 사람들아, 어서 물로 나오너라. 돈이 없는 사람도 오너라. 너희는 와서 사서 먹되, 돈도 내지 말고 값도 지불하지 말고 포도주와 젖을 사거라.\n[2] 어찌하여 너희는 양식을 얻지도 못하면서 돈을 지불하며, 배부르게 하여 주지도 못하는데, 그것 때문에 수고하느냐? “들어라, 내가 하는 말을 들어라. 그리하면 너희가 좋은 것을 먹으며, 기름진 것으로 너희 마음이 즐거울 것이다.\n[3] 너희는 귀를 기울이고, 나에게 와서 들어라. 그러면 너희 영혼이 살 것이다. 내가 너희와 영원한 언약을 맺겠으니, 이것은 곧 다윗에게 베푼 나의 확실한 은혜다.\n[8] “나의 생각은 너희의 생각과 다르며, 너희의 길은 나의 길과 다르다.” 주님께서 하신 말씀이다.\n[9] “하늘이 땅보다 높듯이, 나의 길은 너희의 길보다 높으며, 나의 생각은 너희의 생각보다 높다.\n[12] 참으로 너희는 기뻐하면서 바빌론을 떠날 것이며, 평안히 인도받아 나아올 것이다. 산과 언덕이 너희 앞에서 소리 높여 노래하며, 들의 모든 나무가 손뼉을 칠 것이다."
+            },
+            "en": {
+                  "dateFull": "Sunday, November 29, 2026",
+                  "ref": "Isaiah 55:1–3, 8–9, 12",
+                  "refShort": "Isaiah 55",
+                  "title": "An Invitation to Grace That Costs Nothing",
+                  "summary": "When we stop laboring over what we eat and drink and listen to the Lord's invitation, a life of grace begins—full, rich, joyful, and at peace.",
+                  "meditation": "What is a person, really... Are we living in order to eat, or eating in order to live? Either way we thirst, and even after we eat we are hungry again. To people like this the Lord speaks. You who labor and wear yourselves out over what you will eat—listen. Come to me and listen closely! This is not a command; it is an invitation. He calls us because he wants to give us good things. ‘Then = if you listen’ (vv. 2-3). He says we will eat our fill and our hearts will be glad. This is what it means to live by grace.\n\nIt is an invitation into a life that follows the ways and thoughts of God—higher than mine and not my own. Answer it and walk in it, and you will know. By experience and in your spirit you come to know how full and rich, how joyful and peaceful that choice makes a life... a life that is a gift every single day...\n\n“Come to me, all you who are weary and burdened, and I will give you rest.” When the Lord calls so earnestly, who could make the excuse that they never heard? O Lord. Have pity on your people in this generation; let them hear your voice and come back to you quickly, soon. 🙏",
+                  "scripture": "[1] “Come, all you who are thirsty, come to the waters; and you who have no money, come, buy and eat! Come, buy wine and milk without money and without cost.\n[2] Why spend money on what is not bread, and your labor on what does not satisfy? Listen, listen to me, and eat what is good, and you will delight in the richest of fare.\n[3] Give ear and come to me; listen, that you may live. I will make an everlasting covenant with you, my faithful love promised to David.\n[8] “For my thoughts are not your thoughts, neither are your ways my ways,” declares the LORD.\n[9] “As the heavens are higher than the earth, so are my ways higher than your ways and my thoughts than your thoughts.\n[12] You will go out in joy and be led forth in peace; the mountains and hills will burst into song before you, and all the trees of the field will clap their hands."
+            },
+            "zh": {
+                  "dateFull": "2026年11月29日（星期日）",
+                  "ref": "以赛亚书 55:1-3, 8-9, 12",
+                  "refShort": "以赛亚书 55章",
+                  "title": "白白得恩典的邀请",
+                  "summary": "当我们放下为吃喝劳碌的辛苦、侧耳听主的邀请，饱足、丰盛、满有喜乐与平安的恩典生活才真正开始。",
+                  "meditation": "人究竟是什么……是为吃而活，还是为活而吃？无论怎样，人都渴，吃了仍旧饥饿。主对这样的人说话：你们为吃的事劳碌辛苦的人哪，要听！到我这里来，侧耳而听！这不是命令，而是邀请。他呼唤我们，是要把好东西赐给我们。‘这样＝你们若听’（2、3节）他说我们必吃得饱足，心里也欢乐。这正是‘靠恩典’而活的生命。\n\n这是邀请我们进入一种跟随神的道路与意念的生活——他的道路高过我的，也与我的不同。回应并跟随，你就会知道。无论从经历上还是心灵里，你都会明白那选择所带来的生命何等饱足、丰盛、喜乐、平安……天天都像礼物一样的生命……\n\n‘凡劳苦担重担的人，可以到我这里来，我就使你们得安息。’主这样恳切地呼唤，谁还能推说没有听见呢？哦，主啊。求你怜悯这世代你的百姓，使他们听见你的声音，快快归回。🙏",
+                  "scripture": "[1] 你们一切干渴的都当就近水来；没有银钱的也可以来。你们都来，买了吃；不用银钱，不用价值，也来买酒和奶。\n[2] 你们为何花钱买那不足为食物的？用劳碌得来的买那不使人饱足的呢？你们要留意听我的话就能吃那美物，得享肥甘，心中喜乐。\n[3] 你们当就近我来；侧耳而听，就必得活。我必与你们立永约，就是应许大卫那可靠的恩典。\n[8] 耶和华说：我的意念非同你们的意念；我的道路非同你们的道路。\n[9] 天怎样高过地，照样，我的道路高过你们的道路；我的意念高过你们的意念。\n[12] 你们必欢欢喜喜而出来，平平安安蒙引导。大山小山必在你们面前发声歌唱；田野的树木也都拍掌。"
+            }
       },
       {
             "id": "isa53",
             "dateShort": "2026.11.28",
-            "dateFull": "2026년 11월 28일 (토)",
-            "ref": "이사야서 53장 5~7, 10절",
-            "refShort": "이사야서 53장",
-            "title": "길 잃은 양을 위해 친히 양이 되신 주님",
-            "summary": "길 잃고 병든 우리를 살리시려 친히 잠잠한 어린 양으로 오신 예수 그리스도의 고난과 사랑을 묵상하며, 그 뜻을 온전히 이루어 드리기를 소망합니다.",
-            "image": "",
-            "meditation": "성탄절을 앞두고 읽는 이사야서 말씀이 마음을 아프게도, 찔리게도, 무겁고 무언가 형용할 수 없게 하신다.\n\n익히 마주한 53장인데 여기서의 ‘그’를 다시금 마주한다고 생각하보니 여전히 나는 그분과 눈을 맞추기보다 고개를 떨구게 될 것 같다. 아니 어디로 숨어버리지는 않을지...\n\n오늘은 특히 6, 7절이 주목된다. 나도 양이고, 그리고 그도 양이다. 나는 길 잃은 양 한마리. 내 멋대로 다니다가 다치고 병들어 죽을 지경의 양 한마리. 이런 나를 위해, 그리고 나 뿐 아니라 그를 믿는 자자손손까지 살리시려고 오신 그는 죽으러 도살장으로 끌려가는 또 다른, 그러나 우리와 같은 양... 이시다.\n\n말씀이 육신이 되어 우리 가운데 사셨다. 💦 (요 1: 14)\n\n주님.\n길 잃은 양. 나 구하시러 이 땅에 친히 양으로 오시다니요. 우리를 고치시고 살리시려고 십자가에서 달려 돌아가시다니요.\n\n“너희 가운데서 어떤 사람이 양 백 마리를 가지고 있는데, 그 가운데서 한 마리를 잃으면, 아흔아홉 마리를 들에 두고, 그 잃은 양을 찾을 때까지 찾아 다니지 않겠느냐? (눅 15:4)\n\n어린 양 예수. 구세주 예수 그리스도의 그 뜻 내가 더 알기 원하고 온전히 그 뜻 이루어 드리기 원합니다. 🙏",
-            "scripture": "[5] 그러나 그가 찔린 것은 우리의 허물 때문이고, 그가 상처를 받은 것은 우리의 악함 때문이다. 그가 징계를 받음으로써 우리가 평화를 누리고, 그가 매를 맞음으로써 우리의 병이 나았다.\n[6] 우리는 모두 양처럼 길을 잃고, 각기 제 갈 길로 흩어졌으나, 주님께서 우리 모두의 죄악을 그에게 지우셨다.\n[7] 그는 굴욕을 당하고 고문을 당하였으나, 아무 말도 하지 않았다. 마치 도살장으로 끌려가는 어린 양처럼, 마치 털 깎는 사람 앞에서 잠잠한 암양처럼, 끌려가기만 할 뿐, 아무 말도 하지 않았다.\n[10] 주님께서 그를 상하게 하고자 하셨다. 주님께서 그를 병들게 하셨다. 그가 그의 영혼을 속건제물로 여기면, 그는 자손을 볼 것이며, 오래오래 살 것이다. 주님께서 세우신 뜻을 그가 이루어 드릴 것이다.",
+            "iso": "2026-11-28",
             "imgW": 1200,
             "imgH": 1095,
-            "iso": "2026-11-28"
+            "ko": {
+                  "dateFull": "2026년 11월 28일 (토)",
+                  "ref": "이사야서 53장 5~7, 10절",
+                  "refShort": "이사야서 53장",
+                  "title": "길 잃은 양을 위해 친히 양이 되신 주님",
+                  "summary": "길 잃고 병든 우리를 살리시려 친히 잠잠한 어린 양으로 오신 예수 그리스도의 고난과 사랑을 묵상하며, 그 뜻을 온전히 이루어 드리기를 소망합니다.",
+                  "meditation": "성탄절을 앞두고 읽는 이사야서 말씀이 마음을 아프게도, 찔리게도, 무겁고 무언가 형용할 수 없게 하신다.\n\n익히 마주한 53장인데 여기서의 ‘그’를 다시금 마주한다고 생각하보니 여전히 나는 그분과 눈을 맞추기보다 고개를 떨구게 될 것 같다. 아니 어디로 숨어버리지는 않을지...\n\n오늘은 특히 6, 7절이 주목된다. 나도 양이고, 그리고 그도 양이다. 나는 길 잃은 양 한마리. 내 멋대로 다니다가 다치고 병들어 죽을 지경의 양 한마리. 이런 나를 위해, 그리고 나 뿐 아니라 그를 믿는 자자손손까지 살리시려고 오신 그는 죽으러 도살장으로 끌려가는 또 다른, 그러나 우리와 같은 양... 이시다.\n\n말씀이 육신이 되어 우리 가운데 사셨다. 💦 (요 1: 14)\n\n주님.\n길 잃은 양. 나 구하시러 이 땅에 친히 양으로 오시다니요. 우리를 고치시고 살리시려고 십자가에서 달려 돌아가시다니요.\n\n“너희 가운데서 어떤 사람이 양 백 마리를 가지고 있는데, 그 가운데서 한 마리를 잃으면, 아흔아홉 마리를 들에 두고, 그 잃은 양을 찾을 때까지 찾아 다니지 않겠느냐? (눅 15:4)\n\n어린 양 예수. 구세주 예수 그리스도의 그 뜻 내가 더 알기 원하고 온전히 그 뜻 이루어 드리기 원합니다. 🙏",
+                  "scripture": "[5] 그러나 그가 찔린 것은 우리의 허물 때문이고, 그가 상처를 받은 것은 우리의 악함 때문이다. 그가 징계를 받음으로써 우리가 평화를 누리고, 그가 매를 맞음으로써 우리의 병이 나았다.\n[6] 우리는 모두 양처럼 길을 잃고, 각기 제 갈 길로 흩어졌으나, 주님께서 우리 모두의 죄악을 그에게 지우셨다.\n[7] 그는 굴욕을 당하고 고문을 당하였으나, 아무 말도 하지 않았다. 마치 도살장으로 끌려가는 어린 양처럼, 마치 털 깎는 사람 앞에서 잠잠한 암양처럼, 끌려가기만 할 뿐, 아무 말도 하지 않았다.\n[10] 주님께서 그를 상하게 하고자 하셨다. 주님께서 그를 병들게 하셨다. 그가 그의 영혼을 속건제물로 여기면, 그는 자손을 볼 것이며, 오래오래 살 것이다. 주님께서 세우신 뜻을 그가 이루어 드릴 것이다."
+            },
+            "en": {
+                  "dateFull": "Saturday, November 28, 2026",
+                  "ref": "Isaiah 53:5–7, 10",
+                  "refShort": "Isaiah 53",
+                  "title": "The Lord Who Became a Lamb for the Lost Sheep",
+                  "summary": "We meditate on the suffering and love of Jesus Christ, who came as a silent lamb to save us who were lost and sick, and we long to fulfill his will completely.",
+                  "meditation": "Reading Isaiah as Christmas approaches, the word of God makes the heart ache, pierces it, weighs it down, and leaves something that cannot be put into words.\n\nChapter 53 is one I have met many times, but thinking of meeting its ‘he’ once again, I still feel I would bow my head rather than look him in the eye. Or might I not hide somewhere instead...\n\nToday verses 6 and 7 stand out especially. I am a sheep, and he is a sheep too. I am one lost sheep—a sheep that wandered off as it pleased, wounded and sick, close to death. For me, and not for me only but for the children's children of all who believe in him, he came to save us: another lamb being led to the slaughter, and yet a lamb like us... he is.\n\nThe Word became flesh and made his dwelling among us. 💦 (John 1:14)\n\nLord.\nTo save one lost sheep—me—you came to this earth as a lamb yourself. To heal us and bring us to life, you were nailed to a cross and died.\n\n“Suppose one of you has a hundred sheep and loses one of them. Doesn't he leave the ninety-nine in the open country and go after the lost sheep until he finds it?” (Luke 15:4)\n\nLamb Jesus. I want to know the heart of my Savior Jesus Christ more, and I want to fulfill it completely. 🙏",
+                  "scripture": "[5] But he was pierced for our transgressions, he was crushed for our iniquities; the punishment that brought us peace was on him, and by his wounds we are healed.\n[6] We all, like sheep, have gone astray, each of us has turned to our own way; and the LORD has laid on him the iniquity of us all.\n[7] He was oppressed and afflicted, yet he did not open his mouth; he was led like a lamb to the slaughter, and as a sheep before its shearers is silent, so he did not open his mouth.\n[10] Yet it was the LORD's will to crush him and cause him to suffer, and though the LORD makes his life an offering for sin, he will see his offspring and prolong his days, and the will of the LORD will prosper in his hand."
+            },
+            "zh": {
+                  "dateFull": "2026年11月28日（星期六）",
+                  "ref": "以赛亚书 53:5-7, 10",
+                  "refShort": "以赛亚书 53章",
+                  "title": "为迷失的羊亲自成为羔羊的主",
+                  "summary": "默想耶稣基督的受苦与爱——他为拯救迷失、患病的我们，亲自如同沉默的羔羊而来；愿我们全然成就他的旨意。",
+                  "meditation": "临近圣诞读以赛亚书，这话语叫人心痛、被扎，沉重得难以形容。\n\n第53章我已熟识，但想到再一次面对这里的‘他’，我仍觉得自己只会低头，不敢与他对视。不，说不定我还会躲到哪里去……\n\n今天特别注意到第6、7节。我是羊，他也是羊。我是一只迷失的羊，任着自己的意思游荡，受伤、生病，几乎要死。为了我，也为了凡信他之人子子孙孙的得救，他来了——他是另一只被牵到宰杀之地的羔羊，然而却是与我们一样的羊……他就是这样的一位。\n\n道成了肉身，住在我们中间。💦（约1:14）\n\n主啊。\n为拯救一只迷失的羊——我，你竟亲自成为羊来到这地上。为医治我们、使我们活过来，你竟被钉在十字架上死去。\n\n‘你们中间谁有一百只羊失去一只，不把这九十九只撇在旷野，去找那失去的羊，直到找着呢？’（路15:4）\n\n羔羊耶稣。我愿更深明白救主耶稣基督的心意，也愿完全成就你的旨意。🙏",
+                  "scripture": "[5] 哪知他为我们的过犯受害，为我们的罪孽压伤。因他受的刑罚，我们得平安；因他受的鞭伤，我们得医治。\n[6] 我们都如羊走迷；各人偏行己路；耶和华使我们众人的罪孽都归在他身上。\n[7] 他被欺压，在受苦的时候却不开口；他像羊羔被牵到宰杀之地，又像羊在剪毛的人手下无声，他也是这样不开口。\n[10] 耶和华却定意将他压伤，使他受痛苦。耶和华以他为赎罪祭。他必看见后裔，并且延长年日。耶和华所喜悦的事必在他手中亨通。"
+            }
       },
       {
             "id": "isa52",
             "dateShort": "2026.11.26",
-            "dateFull": "2026년 11월 26일 (목)",
-            "ref": "이사야서 52장 1~2, 8~9, 11절",
-            "refShort": "이사야서 52장",
-            "title": "깨어나 사슬을 풀고 주님을 맞이하는 기쁨",
-            "summary": "죄와 사망의 사슬에서 자유케 하신 주님을 기억하며, 오늘 하루도 거룩하고 기쁨으로 주와 함께 거하는 심령 천국의 삶을 살아가기를 기도합니다.",
-            "image": "",
-            "meditation": "마침내 예루살렘이 해방되고 구원받는 기쁨의 장이다. 포로의 시간이 이제 과거지사가 되다니! 너무나 감격스럽다! 전적인 주님의 은혜와 공로로 구원을 약속받은 우리가 오늘이란 이 시간에 어떻게 살아야 하는가를 상세히 알려주신다.\n\n세상 돌아가는데는 재빠르고 밤잠을 설치기도 하면서 죄와 사망의 포로에서 자유케 하신 우리 주님을 맞이하는데는 얼마나 그리고 어떠한 마음과 준비와 순종을 하고 있나 생각해본다.\n\n'깨어나라! 힘내라! 아름다운 옷으로 갈아입으라! 일어나라! 먼지와 사슬을 풀어라! 구세주 주님이 오신다. 저 환호성을 들어보라! 부정한 데서 떠나 나오너라!' 명하신다.\n\n오 주님.\n오늘 하루가 천국 시민으로서 준비해야 하는 그 날. 바로 죄의 욕구에서 멀리 하고 깨끗하고 강건한 심령. 바로 심령 천국의 삶을 살아내는 날이기를 기도합니다. 오늘 그 삶을 살아내기에 주저하고 낯설면 언제 다시 주님께 나오겠습니까? 주님을 알아보기나 하겠습니까? 오늘이란 이 시간에 주와 함께 거하는 것이 기쁜 삶. 주님을 영적인 안목으로 만나는 삶. 주와 함께 거하는 것이 낯설지 않고 즐거운 그런 삶 살아내게 도우소서. 마라나타! 🙏",
-            "scripture": "[1] 깨어나라! 깨어나라! 힘을 내라, 너 시온아. 아름다운 옷을 입어라. 거룩한 도시 예루살렘아. 이제는 할례 받지 않은 민족과 부정한 민족이 더는 네 안에 들어오지 못할 것이다.\n[2] 포로가 되었던 예루살렘아 먼지를 털고 일어서라. 포로가 된 딸 시온아 네 목에서 사슬을 풀어버려라.\n[8] 들어보라. 저 소리를. 성을 지키는 파수꾼들이 소리 높여 지르는 저 환호 소리를. 그들은 시온으로 돌아오시는 주님을 그들의 눈으로 보고 기뻐 외친다.\n[9] 예루살렘의 무너진 집터들아 함께 기쁜 노래를 외쳐 불러라. 주께서 당신 백성을 위로하시고 예루살렘을 구원하셨다.\n[11] 떠나라, 그곳에서 떠나 나오너라. 부정한 것에는 손대지 말라. 주님의 그릇을 나르는 자들아 그 곳에서 나와 너희 자신을 깨끗하게 하여라.",
+            "iso": "2026-11-26",
             "imgW": 1200,
             "imgH": 960,
-            "iso": "2026-11-26"
+            "ko": {
+                  "dateFull": "2026년 11월 26일 (목)",
+                  "ref": "이사야서 52장 1~2, 8~9, 11절",
+                  "refShort": "이사야서 52장",
+                  "title": "깨어나 사슬을 풀고 주님을 맞이하는 기쁨",
+                  "summary": "죄와 사망의 사슬에서 자유케 하신 주님을 기억하며, 오늘 하루도 거룩하고 기쁨으로 주와 함께 거하는 심령 천국의 삶을 살아가기를 기도합니다.",
+                  "meditation": "마침내 예루살렘이 해방되고 구원받는 기쁨의 장이다. 포로의 시간이 이제 과거지사가 되다니! 너무나 감격스럽다! 전적인 주님의 은혜와 공로로 구원을 약속받은 우리가 오늘이란 이 시간에 어떻게 살아야 하는가를 상세히 알려주신다.\n\n세상 돌아가는데는 재빠르고 밤잠을 설치기도 하면서 죄와 사망의 포로에서 자유케 하신 우리 주님을 맞이하는데는 얼마나 그리고 어떠한 마음과 준비와 순종을 하고 있나 생각해본다.\n\n'깨어나라! 힘내라! 아름다운 옷으로 갈아입으라! 일어나라! 먼지와 사슬을 풀어라! 구세주 주님이 오신다. 저 환호성을 들어보라! 부정한 데서 떠나 나오너라!' 명하신다.\n\n오 주님.\n오늘 하루가 천국 시민으로서 준비해야 하는 그 날. 바로 죄의 욕구에서 멀리 하고 깨끗하고 강건한 심령. 바로 심령 천국의 삶을 살아내는 날이기를 기도합니다. 오늘 그 삶을 살아내기에 주저하고 낯설면 언제 다시 주님께 나오겠습니까? 주님을 알아보기나 하겠습니까? 오늘이란 이 시간에 주와 함께 거하는 것이 기쁜 삶. 주님을 영적인 안목으로 만나는 삶. 주와 함께 거하는 것이 낯설지 않고 즐거운 그런 삶 살아내게 도우소서. 마라나타! 🙏",
+                  "scripture": "[1] 깨어나라! 깨어나라! 힘을 내라, 너 시온아. 아름다운 옷을 입어라. 거룩한 도시 예루살렘아. 이제는 할례 받지 않은 민족과 부정한 민족이 더는 네 안에 들어오지 못할 것이다.\n[2] 포로가 되었던 예루살렘아 먼지를 털고 일어서라. 포로가 된 딸 시온아 네 목에서 사슬을 풀어버려라.\n[8] 들어보라. 저 소리를. 성을 지키는 파수꾼들이 소리 높여 지르는 저 환호 소리를. 그들은 시온으로 돌아오시는 주님을 그들의 눈으로 보고 기뻐 외친다.\n[9] 예루살렘의 무너진 집터들아 함께 기쁜 노래를 외쳐 불러라. 주께서 당신 백성을 위로하시고 예루살렘을 구원하셨다.\n[11] 떠나라, 그곳에서 떠나 나오너라. 부정한 것에는 손대지 말라. 주님의 그릇을 나르는 자들아 그 곳에서 나와 너희 자신을 깨끗하게 하여라."
+            },
+            "en": {
+                  "dateFull": "Thursday, November 26, 2026",
+                  "ref": "Isaiah 52:1–2, 8–9, 11",
+                  "refShort": "Isaiah 52",
+                  "title": "Awake, Loose the Chains, and Welcome the Lord with Joy",
+                  "summary": "Remembering the Lord who set us free from the chains of sin and death, we pray that today too we may live a holy life of joy with him—the kingdom of heaven in our spirit.",
+                  "meditation": "At last, this is the joyful chapter in which Jerusalem is set free and saved. That the time of captivity is now a thing of the past—how moving it is! And to us, who have been promised salvation wholly by the Lord's grace and merit, he tells in detail how we ought to live in this very hour called today.\n\nI think about how quick we are to keep up with the way the world runs, even losing sleep at night over it, and yet how much—and with what heart, what preparation, what obedience—we are welcoming the Lord who freed us from captivity to sin and death.\n\n‘Awake! Take heart! Change into beautiful clothes! Rise up! Shake off the dust and loose the chains! The Lord, your Savior, is coming. Listen to that shout of joy! Come out from what is unclean!’—so he commands.\n\nO Lord.\nMay today be the day we make ready as citizens of heaven—the day we keep far from sinful desires and live with a clean, strong spirit; the day we live out the life of the kingdom of heaven in our spirit. If we hesitate and find it strange to live that life today, when will we come back to the Lord? Will we even recognize him? To dwell with the Lord in this hour called today is a joyful life. It is a life that meets the Lord with spiritual eyes. Help us to live such a life—one in which dwelling with the Lord is neither strange nor dull, but a delight. Maranatha! 🙏",
+                  "scripture": "[1] Awake, awake, Zion, clothe yourself with strength! Put on your garments of splendor, Jerusalem, the holy city. The uncircumcised and defiled will not enter you again.\n[2] Shake off your dust; rise up, sit enthroned, Jerusalem. Free yourself from the chains on your neck, Daughter Zion, now a captive.\n[8] Listen! Your watchmen lift up their voices; together they shout for joy. When the LORD returns to Zion, they will see it with their own eyes.\n[9] Burst into songs of joy together, you ruins of Jerusalem, for the LORD has comforted his people, he has redeemed Jerusalem.\n[11] Depart, depart, go out from there! Touch no unclean thing! Come out from it and be pure, you who carry the articles of the LORD's house."
+            },
+            "zh": {
+                  "dateFull": "2026年11月26日（星期四）",
+                  "ref": "以赛亚书 52:1-2, 8-9, 11",
+                  "refShort": "以赛亚书 52章",
+                  "title": "醒来，解开锁链，欢然迎接主",
+                  "summary": "记念主使我们脱离罪与死的锁链，祈求今天也能以圣洁和喜乐与主同住，活出心灵天国的生命。",
+                  "meditation": "终于，这是耶路撒冷得释放、得拯救的喜乐篇章。被掳的岁月如今竟成了往事！真叫人激动！全然因主的恩典与功劳得着救恩应许的我们，在这称为‘今天’的时刻当怎样生活，他细细地告诉了我们。\n\n我们为世事奔忙何等迅速，甚至夜里睡不着，可是为迎接那使我们从罪与死的掳掠中得释放的主，我们究竟付出多少、带着怎样的心、怎样的预备和顺服呢？\n\n‘醒来！刚强！换上华美的衣裳！起来！抖掉尘土，解开锁链！救主来了。听那欢呼的声音！要从污秽中出来！’——他这样吩咐。\n\n哦，主啊。\n愿今天成为我们作为天国子民预备自己的日子——远避罪的欲望，心灵清洁刚强；成为活出心灵天国生命的这一天。若今天迟疑、觉得生疏，何时再来就主呢？还能认出主来吗？在‘今天’这时刻与主同住，便是喜乐的生命；以属灵的眼光遇见主，便是生命。求你帮助我们，活出与主同住不再生疏、反觉喜乐的生命。主必快来！🙏",
+                  "scripture": "[1] 锡安哪，兴起！兴起！披上你的能力！圣城耶路撒冷啊，穿上你华美的衣服！因为从今以后，未受割礼、不洁净的必不再进入你中间。\n[2] 耶路撒冷啊，要抖下尘土！起来坐在位上！锡安被掳的居民哪，要解开你颈项的锁链！\n[8] 听啊，你守望之人的声音，他们扬起声来，一同歌唱；因为耶和华归回锡安的时候，他们必亲眼看见。\n[9] 耶路撒冷的荒场啊，要发起欢声，一同歌唱；因为耶和华安慰了他的百姓，救赎了耶路撒冷。\n[11] 你们离开吧！离开吧！从巴比伦出来。不要沾不洁净的物；要从其中出来。你们扛抬耶和华器皿的人哪，务要自洁。"
+            }
       },
       {
             "id": "isa50",
             "dateShort": "2026.11.21",
-            "dateFull": "2026년 11월 21일 (토)",
-            "ref": "이사야서 50장 4~5, 7~10절",
-            "refShort": "이사야서 50장",
-            "title": "어둠 속에서도 주님을 의지하는 여호와의 종",
-            "summary": "내 삶의 주어를 '나'에서 '<주 여호와께서>'로 바꿀 때, 어떤 어둠과 어려움 앞에서도 흔들리지 않고 주님만 의지하는 종의 삶을 살아갈 수 있습니다.",
-            "image": "",
-            "meditation": "절마다 <주 여호와께서>로 시작되는 구절을 붙잡는다. 이 구절의 부제는 '여호와의 종' 이다.\n\n'여호와의 종'은 여호와를 두려워하는 자이며 그 분께 순종하는 자, 캄캄한 어둠 속에서도 주의 이름을 신뢰하고 의지하는 자라고 10절에서 말한다. 그러한 자는 삶의 모~~든 순간이 <주 여호와께서>의 주어로 시작되는 삶이다.\n구구절절 처음부터 끝까지 하나님께서 하셨다고 고백하는 자이다.\n\n주님이 모든 삶에 주어가 되시니 종된 자는 어떤 어려움이 닥쳐도 마음 상할 것도, 부끄러울 것도, 두려울 것도 없겠다. 주인이 시키는대로 하였을 뿐이니...\n\n내가 어떤 상황이나 문제 앞에서 내가 종인 걸 잊고 주인 노릇하다가 덜컹 뒤로 나자빠지기 일수다. 애초부터 <주 여호와께서> 다스리는 삶으로 시작했으면 이렇게 불안해 하지도, 우물쭈물, 수치심과 상처받은 자존심으로 헤매지 않아도 되었을 것을...\n\n주여.\n오늘의 말씀. 꼭 탕자같은 저에게 주시는 말씀인 줄 알겠습니다. 저는 무익하고 또 무익한 하나님의 여종인 것을 꼭 명심하고 꼭 붙잡고 늦었더라도.. 이제라도... 그렇게 살아가게 도우소서. 🙏",
-            "scripture": "[4] <주 하나님께서> 나를 학자처럼 말할 수 있게 하셔서, 지친 사람을 말로 격려할 수 있게 하신다. 아침마다 나를 깨우쳐 주신다. 내 귀를 깨우치시어 학자처럼 알아듣게 하신다.\n[5] <주 하나님께서> 내 귀를 열어 주셨으므로, 나는 주님께 거역하지도 않았고, 등을 돌리지도 않았다.\n[7] <주 하나님께서> 나를 도우시니, 그들이 나를 모욕하여도 마음 상하지 않았고, 오히려 내가 각오하고 모든 어려움을 견디어 냈다. 내가 부끄러움을 당하지 않겠다는 것을 내가 아는 까닭은,\n[8] 나를 의롭다 하신 <여호와께서> 가까이에 계시기 때문이다. 누가 감히 나와 다투겠는가! 함께 법정에 나서 보자. 나를 고소할 자가 누구냐? 나를 고발할 자가 있으면 하게 하여라.\n[9] <주 하나님께서> 나를 도와주실 것이니, 그 누가 나에게 죄가 있다 하겠느냐? 그들이 모두 옷처럼 해어지고, 좀에게 먹힐 것이다.\n[10] 너희 가운데 누가 주님을 경외하며, 누가 그의 종에게 순종하느냐? 어둠 속을 걷는, 빛을 모르는 사람이라도, 주님의 이름을 신뢰하며, <하나님께> 의지하여라.",
+            "iso": "2026-11-21",
             "imgW": 1200,
             "imgH": 963,
-            "iso": "2026-11-21"
+            "ko": {
+                  "dateFull": "2026년 11월 21일 (토)",
+                  "ref": "이사야서 50장 4~5, 7~10절",
+                  "refShort": "이사야서 50장",
+                  "title": "어둠 속에서도 주님을 의지하는 여호와의 종",
+                  "summary": "내 삶의 주어를 '나'에서 '<주 여호와께서>'로 바꿀 때, 어떤 어둠과 어려움 앞에서도 흔들리지 않고 주님만 의지하는 종의 삶을 살아갈 수 있습니다.",
+                  "meditation": "절마다 <주 여호와께서>로 시작되는 구절을 붙잡는다. 이 구절의 부제는 '여호와의 종' 이다.\n\n'여호와의 종'은 여호와를 두려워하는 자이며 그 분께 순종하는 자, 캄캄한 어둠 속에서도 주의 이름을 신뢰하고 의지하는 자라고 10절에서 말한다. 그러한 자는 삶의 모~~든 순간이 <주 여호와께서>의 주어로 시작되는 삶이다.\n구구절절 처음부터 끝까지 하나님께서 하셨다고 고백하는 자이다.\n\n주님이 모든 삶에 주어가 되시니 종된 자는 어떤 어려움이 닥쳐도 마음 상할 것도, 부끄러울 것도, 두려울 것도 없겠다. 주인이 시키는대로 하였을 뿐이니...\n\n내가 어떤 상황이나 문제 앞에서 내가 종인 걸 잊고 주인 노릇하다가 덜컹 뒤로 나자빠지기 일수다. 애초부터 <주 여호와께서> 다스리는 삶으로 시작했으면 이렇게 불안해 하지도, 우물쭈물, 수치심과 상처받은 자존심으로 헤매지 않아도 되었을 것을...\n\n주여.\n오늘의 말씀. 꼭 탕자같은 저에게 주시는 말씀인 줄 알겠습니다. 저는 무익하고 또 무익한 하나님의 여종인 것을 꼭 명심하고 꼭 붙잡고 늦었더라도.. 이제라도... 그렇게 살아가게 도우소서. 🙏",
+                  "scripture": "[4] <주 하나님께서> 나를 학자처럼 말할 수 있게 하셔서, 지친 사람을 말로 격려할 수 있게 하신다. 아침마다 나를 깨우쳐 주신다. 내 귀를 깨우치시어 학자처럼 알아듣게 하신다.\n[5] <주 하나님께서> 내 귀를 열어 주셨으므로, 나는 주님께 거역하지도 않았고, 등을 돌리지도 않았다.\n[7] <주 하나님께서> 나를 도우시니, 그들이 나를 모욕하여도 마음 상하지 않았고, 오히려 내가 각오하고 모든 어려움을 견디어 냈다. 내가 부끄러움을 당하지 않겠다는 것을 내가 아는 까닭은,\n[8] 나를 의롭다 하신 <여호와께서> 가까이에 계시기 때문이다. 누가 감히 나와 다투겠는가! 함께 법정에 나서 보자. 나를 고소할 자가 누구냐? 나를 고발할 자가 있으면 하게 하여라.\n[9] <주 하나님께서> 나를 도와주실 것이니, 그 누가 나에게 죄가 있다 하겠느냐? 그들이 모두 옷처럼 해어지고, 좀에게 먹힐 것이다.\n[10] 너희 가운데 누가 주님을 경외하며, 누가 그의 종에게 순종하느냐? 어둠 속을 걷는, 빛을 모르는 사람이라도, 주님의 이름을 신뢰하며, <하나님께> 의지하여라."
+            },
+            "en": {
+                  "dateFull": "Saturday, November 21, 2026",
+                  "ref": "Isaiah 50:4–5, 7–10",
+                  "refShort": "Isaiah 50",
+                  "title": "The Servant of the LORD Who Trusts Him Even in the Dark",
+                  "summary": "When the subject of my life changes from ‘I’ to ‘the Sovereign LORD,’ I can live as a servant who trusts only in the Lord, unshaken by any darkness or hardship.",
+                  "meditation": "I take hold of the verses that begin, one after another, with ‘the Sovereign LORD.’ The subtitle of this passage is ‘the Servant of the LORD.’\n\nVerse 10 says that ‘the servant of the LORD’ is one who fears the LORD and obeys him, one who trusts and relies on the name of the Lord even in pitch darkness. For such a person, every single moment of life begins with ‘the Sovereign LORD’ as its subject.\nHe is one who confesses, line after line, from beginning to end, that God has done it.\n\nSince the Lord is the subject of all of life, a servant has nothing to be hurt by, nothing to be ashamed of, nothing to fear, whatever trouble comes. He has only done as his master told him...\n\nYet before some situation or problem I forget that I am a servant, play the master, and land flat on my back with a jolt. If I had begun from the first with a life ruled by ‘the Sovereign LORD,’ I would not be this anxious, nor wander about hesitating, tangled in shame and wounded pride...\n\nLord.\nI know today's word is meant for me, who am so like the prodigal. Let me firmly remember and firmly hold on to the truth that I am an unworthy and utterly unworthy servant of God—and even if it is late... even now... help me to live that way. 🙏",
+                  "scripture": "[4] The Sovereign LORD has given me a well-instructed tongue, to know the word that sustains the weary. He wakens me morning by morning, wakens my ear to listen like one being instructed.\n[5] The Sovereign LORD has opened my ears; I have not been rebellious, I have not turned away.\n[7] Because the Sovereign LORD helps me, I will not be disgraced. Therefore have I set my face like flint, and I know I will not be put to shame.\n[8] He who vindicates me is near. Who then will bring charges against me? Let us face each other! Who is my accuser? Let him confront me!\n[9] It is the Sovereign LORD who helps me. Who will condemn me? They will all wear out like a garment; the moths will eat them up.\n[10] Who among you fears the LORD and obeys the word of his servant? Let the one who walks in the dark, who has no light, trust in the name of the LORD and rely on their God."
+            },
+            "zh": {
+                  "dateFull": "2026年11月21日（星期六）",
+                  "ref": "以赛亚书 50:4-5, 7-10",
+                  "refShort": "以赛亚书 50章",
+                  "title": "在黑暗中仍倚靠主的耶和华的仆人",
+                  "summary": "当我生命的‘主语’从‘我’换成‘主耶和华’，我就能活出仆人的生命——在任何黑暗与艰难面前都不摇动，只倚靠主。",
+                  "meditation": "我抓住每一节都以‘主耶和华’开头的这段经文。这段经文的副题是‘耶和华的仆人’。\n\n第10节说，‘耶和华的仆人’就是敬畏耶和华、顺服他的话的人，是在漆黑之中仍信靠、倚赖主名的人。这样的人，生命中的每一个瞬间都以‘主耶和华’为主语。\n他是逐节逐句、从头到尾承认‘这是神所做的’的人。\n\n主既成为一切生命的主语，作仆人的无论遭遇什么难处，都没有可受伤的、可羞耻的、可惧怕的。他不过是照主人所吩咐的去做了……\n\n可是面对某个处境或问题，我忘了自己是仆人，反倒作起主人来，结果一下子踉跄跌倒。若从一开始就以‘主耶和华’掌管的生命开始，我就不必这样不安，也不必迟疑徘徊，被羞耻和受伤的自尊缠住……\n\n主啊。\n我明白今天的话语正是给像我这样浪子一般的人。求你使我牢牢记住、紧紧抓住：我是不配、极不配的神的仆人，纵然迟了……就是现在……也帮助我这样活。🙏",
+                  "scripture": "[4] 主耶和华赐我受教者的舌头，使我知道怎样用言语扶助疲乏的人。主每早晨提醒，提醒我的耳朵，使我能听，像受教者一样。\n[5] 主耶和华开通我的耳朵；我并没有违背，也没有退后。\n[7] 主耶和华必帮助我，所以我不抱愧。我硬着脸面好像坚石；我也知道我必不致蒙羞。\n[8] 称我为义的与我相近；谁与我争论，可以与我一同站立；谁与我作对，可以就近我来。\n[9] 主耶和华要帮助我；谁能定我有罪呢？他们都像衣服渐渐旧了，为蛀虫所咬。\n[10] 你们中间谁是敬畏耶和华、听从他仆人之话的？这人行在暗中，没有亮光。当倚靠耶和华的名，仗赖自己的神。"
+            }
       },
       {
             "id": "isa40",
             "dateShort": "2026.11.08",
-            "dateFull": "2026년 11월 8일 (일)",
-            "ref": "이사야서 40장 1, 6~8, 27~28절",
-            "refShort": "이사야서 40장",
-            "title": "시드는 풀을 넘어 영원히 서 있는 주의 말씀",
-            "summary": "잠시 피었다 시드는 풀과 꽃 같은 이 땅의 삶을 넘어, 영원하신 창조주 하나님의 말씀과 그 나라의 소망 안에서 참된 위로를 얻습니다.",
-            "image": "",
-            "meditation": "하나님의 위로가 가득한 이사야 40장이다. 참 위로는 하나님의 말씀에서 내려옴을 묵상한다. (1절)\n\n12절부터 마지막 31절까지는 가장 높으신 창조주 하나님에 대해서 많은 질문과 답을 통하여 말씀하신다.\n\n모든 인생에게 그리고 나에게도 많은 질문이 있다. 때때로 울컥한다. 아무리 가까운 사람이라도 사람은 하나님이 아니다. 나의 사정을 아시는 분은 오직 나의 창조주 하나님이시다.\n\n변치 않는 하나님 말씀을 불평과 불만의 시간에, 질문이 일어나는 순간마다 다시 붙잡아야 하겠다. (27절)\n\n오늘은 세 자매가 아버지 산소에 다녀왔다. 살아있는 자가 죽어있는 자 앞에서 잠시 기도의 머리를 숙였다. 육신의 한계에 매인 그 시간만이 삶이 아니겠다. 하나님은 영원하신 하나님이시고 삶은 이 땅에서는 풀과 꽃과 같이 살다가 풀도 꽃도 아름답지만 언젠가 마르고 시드는 육체의 저 너머 영원하신 하나님 나라에 영원히 거하는 그 날까지임을 묵상하게 된다.\n\n하나님\n오늘 함께 고개 숙인 언니도, 동생도 우리 모두 영원까지 히나님 나라에 함께 가게 하소서. 모두 함께 함께... 참 위로는 영원한 그 나라에 대한 믿음과 소망으로 임하는 것임을 믿습니다. 🙏🙏🙏",
-            "scripture": "[1] “너희는 위로하여라! 나의 백성을 위로하여라!” 너희의 하나님께서 말씀하신다.\n[6] 한 소리가 외친다. “너는 외쳐라.” 그래서 내가 “무엇이라고 외쳐야 합니까?” 하고 물었다. “모든 육체는 풀이요, 그의 모든 아름다움은 들의 꽃과 같을 뿐이다.\n[7] 주님께서 그 위에 입김을 부시면, 풀은 마르고 꽃은 시든다. 그렇다. 이 백성은 풀에 지나지 않는다.\n[8] 풀은 마르고 꽃은 시드나, 우리 하나님의 말씀은 영원히 서 있다.”\n[27] 야곱아, 네가 어찌하여 불평하며, 이스라엘아, 네가 어찌하여 불만을 토로하느냐? 어찌하여 “주님께서는 나의 사정을 모르시고, 하나님께서는 나의 정당한 권리를 지켜 주시지 않는다” 하느냐?\n[28] 너는 알지 못하였느냐? 너는 듣지 못하였느냐? 주님은 영원하신 하나님이시다. 땅 끝까지 창조하신 분이시다. 그는 피곤을 느끼지 않으시며, 지칠 줄을 모르시며, 그 지혜가 무궁하신 분이시다.",
+            "iso": "2026-11-08",
             "imgW": 1200,
             "imgH": 960,
-            "iso": "2026-11-08"
+            "ko": {
+                  "dateFull": "2026년 11월 8일 (일)",
+                  "ref": "이사야서 40장 1, 6~8, 27~28절",
+                  "refShort": "이사야서 40장",
+                  "title": "시드는 풀을 넘어 영원히 서 있는 주의 말씀",
+                  "summary": "잠시 피었다 시드는 풀과 꽃 같은 이 땅의 삶을 넘어, 영원하신 창조주 하나님의 말씀과 그 나라의 소망 안에서 참된 위로를 얻습니다.",
+                  "meditation": "하나님의 위로가 가득한 이사야 40장이다. 참 위로는 하나님의 말씀에서 내려옴을 묵상한다. (1절)\n\n12절부터 마지막 31절까지는 가장 높으신 창조주 하나님에 대해서 많은 질문과 답을 통하여 말씀하신다.\n\n모든 인생에게 그리고 나에게도 많은 질문이 있다. 때때로 울컥한다. 아무리 가까운 사람이라도 사람은 하나님이 아니다. 나의 사정을 아시는 분은 오직 나의 창조주 하나님이시다.\n\n변치 않는 하나님 말씀을 불평과 불만의 시간에, 질문이 일어나는 순간마다 다시 붙잡아야 하겠다. (27절)\n\n오늘은 세 자매가 아버지 산소에 다녀왔다. 살아있는 자가 죽어있는 자 앞에서 잠시 기도의 머리를 숙였다. 육신의 한계에 매인 그 시간만이 삶이 아니겠다. 하나님은 영원하신 하나님이시고 삶은 이 땅에서는 풀과 꽃과 같이 살다가 풀도 꽃도 아름답지만 언젠가 마르고 시드는 육체의 저 너머 영원하신 하나님 나라에 영원히 거하는 그 날까지임을 묵상하게 된다.\n\n하나님\n오늘 함께 고개 숙인 언니도, 동생도 우리 모두 영원까지 히나님 나라에 함께 가게 하소서. 모두 함께 함께... 참 위로는 영원한 그 나라에 대한 믿음과 소망으로 임하는 것임을 믿습니다. 🙏🙏🙏",
+                  "scripture": "[1] “너희는 위로하여라! 나의 백성을 위로하여라!” 너희의 하나님께서 말씀하신다.\n[6] 한 소리가 외친다. “너는 외쳐라.” 그래서 내가 “무엇이라고 외쳐야 합니까?” 하고 물었다. “모든 육체는 풀이요, 그의 모든 아름다움은 들의 꽃과 같을 뿐이다.\n[7] 주님께서 그 위에 입김을 부시면, 풀은 마르고 꽃은 시든다. 그렇다. 이 백성은 풀에 지나지 않는다.\n[8] 풀은 마르고 꽃은 시드나, 우리 하나님의 말씀은 영원히 서 있다.”\n[27] 야곱아, 네가 어찌하여 불평하며, 이스라엘아, 네가 어찌하여 불만을 토로하느냐? 어찌하여 “주님께서는 나의 사정을 모르시고, 하나님께서는 나의 정당한 권리를 지켜 주시지 않는다” 하느냐?\n[28] 너는 알지 못하였느냐? 너는 듣지 못하였느냐? 주님은 영원하신 하나님이시다. 땅 끝까지 창조하신 분이시다. 그는 피곤을 느끼지 않으시며, 지칠 줄을 모르시며, 그 지혜가 무궁하신 분이시다."
+            },
+            "en": {
+                  "dateFull": "Sunday, November 8, 2026",
+                  "ref": "Isaiah 40:1, 6–8, 27–28",
+                  "refShort": "Isaiah 40",
+                  "title": "The Word of the Lord Stands Forever, Beyond the Fading Grass",
+                  "summary": "Beyond this earthly life, which is like grass and flowers that bloom for a moment and fade, we find true comfort in the word of the eternal Creator God and in the hope of his kingdom.",
+                  "meditation": "This is Isaiah 40, full of God's comfort. I meditate on how true comfort comes down from the word of God. (v. 1)\n\nFrom verse 12 to the final verse, 31, he speaks of God the Creator, the Most High, through many questions and answers.\n\nEvery life has many questions, and so does mine. Sometimes they rise up and bring tears. However close a person may be, a person is not God. The only one who knows my situation is my Creator God.\n\nIn times of complaint and discontent, whenever a question rises, I must take hold again of God's unchanging word. (v. 27)\n\nToday the three sisters visited our father's grave. The living bowed their heads for a moment in prayer before the dead. That time bound by the limits of the flesh is not the whole of life. God is the eternal God, and life here on earth is lived like grass and flowers—grass and flowers are beautiful, yet one day they dry up and fade. I am led to meditate that this life goes on until that day when we dwell forever in the eternal kingdom of God, beyond this body of flesh.\n\nGod,\nlet my older sister and my younger sister who bowed their heads with us today—let all of us go together to the kingdom of God for eternity. All together, all together... I believe that true comfort comes through faith and hope in that eternal kingdom. 🙏🙏🙏",
+                  "scripture": "[1] Comfort, comfort my people, says your God.\n[6] A voice says, “Cry out.” And I said, “What shall I cry?” “All people are like grass, and all their faithfulness is like the flowers of the field.\n[7] The grass withers and the flowers fall, because the breath of the LORD blows on them. Surely the people are grass.\n[8] The grass withers and the flowers fall, but the word of our God endures forever.”\n[27] Why do you complain, Jacob? Why do you say, Israel, “My way is hidden from the LORD; my cause is disregarded by my God”?\n[28] Do you not know? Have you not heard? The LORD is the everlasting God, the Creator of the ends of the earth. He will not grow tired or weary, and his understanding no one can fathom."
+            },
+            "zh": {
+                  "dateFull": "2026年11月8日（星期日）",
+                  "ref": "以赛亚书 40:1, 6-8, 27-28",
+                  "refShort": "以赛亚书 40章",
+                  "title": "超越枯干的草，永远立定的主的话",
+                  "summary": "这地上的生命如草如花，开一时便枯干；超越这一切，我们在永生创造主神的话语和他国度的盼望中得着真正的安慰。",
+                  "meditation": "这是充满神安慰的以赛亚书40章。我默想：真正的安慰是从神的话语而来。（第1节）\n\n从12节到最后一节31节，藉着许多问答，他论到至高至尊的创造主神。\n\n每个生命，包括我，都有许多问题。有时情绪忽然涌上来。再亲近的人也不是神。唯有我的创造主神知道我的一切处境。\n\n在抱怨与不满的时候，每当疑问升起，我都要再次抓住神不变的话语。（第27节）\n\n今天三姐妹去了父亲的墓地。活着的人在逝者面前低头祷告了片刻。被肉身限度所拘束的那时刻，并不是生命的全部。神是永生的神，而这地上的生命如草如花般活着——草与花虽美，终有一天枯干凋谢；我默想，这生命要一直延续到那日，就是越过这必朽坏的身体、永远住在永生神国度里的那日。\n\n神啊，\n今天一同低头的姐姐、妹妹，愿我们所有人都一同走到永远的国度，一同、一同……我相信，真正的安慰是因着对那永远国度的信心与盼望而来的。🙏🙏🙏",
+                  "scripture": "[1] 你们的神说：你们要安慰，安慰我的百姓。\n[6] 有人声说：你喊叫吧！有一个说：我喊叫什么呢？说：凡有血气的尽都如草；他的美容都像野地的花。\n[7] 草必枯干，花必凋残，因为耶和华的气吹在其上；百姓诚然是草。\n[8] 草必枯干，花必凋残，惟有我们神的话必永远立定。\n[27] 雅各啊，你为何说，我的道路向耶和华隐藏？以色列啊，你为何言，我的冤屈神并不查问？\n[28] 你岂不曾知道吗？你岂不曾听见吗？永在的神耶和华，创造地极的主，并不疲乏，也不困倦；他的智慧无法测度。"
+            }
       }
 ];
+
+  const UI = {
+    ko: {
+      title: '말씀 묵상',
+      tagline: '말씀 앞에 머문 기록',
+      count: function (n) { return '총 ' + n + '편'; },
+      back: '← 목록으로',
+      summary: '한 줄 요약',
+      meditation: '묵상',
+      scripture: '성경 말씀',
+      foot: '말씀 묵상 · 2026',
+      noscript: '이 아카이브를 보시려면 자바스크립트를 켜 주세요.',
+      alt: '삽화'
+    },
+    en: {
+      title: 'Word & Meditation',
+      tagline: 'Notes from time spent before the Word',
+      count: function (n) { return n === 1 ? '1 entry' : n + ' entries'; },
+      back: '← Back',
+      summary: 'Summary',
+      meditation: 'Meditation',
+      scripture: 'Scripture',
+      foot: 'Word & Meditation · 2026',
+      noscript: 'Please turn on JavaScript to view this archive.',
+      alt: 'illustration'
+    },
+    zh: {
+      title: '话语默想',
+      tagline: '在话语前停留的记录',
+      count: function (n) { return '共 ' + n + ' 篇'; },
+      back: '← 返回列表',
+      summary: '一句话总结',
+      meditation: '默想',
+      scripture: '圣经经文',
+      foot: '话语默想 · 2026',
+      noscript: '请开启 JavaScript 以浏览此归档。',
+      alt: '插图'
+    }
+  };
+  const LANGS = ['ko', 'en', 'zh'];
+  const LANG_KEY = 'meditation-lang';
 
   const homeView = document.getElementById('home-view');
   const postView = document.getElementById('post-view');
   const cardsEl = document.getElementById('cards');
-  const SITE_TITLE = '말씀 묵상';
+  const siteTitleEl = document.getElementById('site-title');
+  const siteTaglineEl = document.getElementById('site-tagline');
+  const postCountEl = document.getElementById('post-count');
+  const siteFootEl = document.getElementById('site-foot');
+  const noscriptEl = document.getElementById('noscript-msg');
+  const langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
+
   let current = { view: 'home', id: null };
+  let lang = 'ko';
+  try {
+    const saved = window.localStorage.getItem(LANG_KEY);
+    if (LANGS.indexOf(saved) !== -1) lang = saved;
+  } catch (e) { /* 시크릿 모드 등 저장소를 쓸 수 없으면 한국어로 시작 */ }
 
   function esc(str) {
     return String(str)
@@ -371,8 +592,38 @@
     return POSTS.find(function (p) { return p.id === id; });
   }
 
+  function ui(key) { return UI[lang][key]; }
+
+  // 글이 해당 언어 번역을 갖고 있으면 그대로, 없으면 한국어로 보여 준다.
+  function field(post, key) {
+    const pack = post[lang];
+    if (pack && typeof pack[key] === 'string' && pack[key] !== '') return pack[key];
+    return post.ko[key];
+  }
+
+  function docTitle() {
+    if (current.view === 'post' && current.id) {
+      const p = findPost(current.id);
+      if (p) return field(p, 'title') + ' · ' + ui('title');
+    }
+    return ui('title');
+  }
+
+  function applyChrome() {
+    const u = UI[lang];
+    document.documentElement.lang = (lang === 'zh') ? 'zh-Hans' : lang;
+    siteTitleEl.textContent = u.title;
+    siteTaglineEl.textContent = u.tagline;
+    postCountEl.textContent = u.count(POSTS.length);
+    siteFootEl.textContent = u.foot;
+    noscriptEl.textContent = u.noscript;
+    langButtons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
+    });
+    document.title = docTitle();
+  }
+
   function renderCards() {
-    document.getElementById('post-count').textContent = '묵상 ' + POSTS.length + '편';
     cardsEl.innerHTML = POSTS.map(function (p) {
       return '<li>' +
         '<a class="card" href="#post-' + p.id + '" data-post="' + p.id + '">' +
@@ -381,9 +632,9 @@
             '<span class="card-meta">' +
               '<time datetime="' + p.iso + '">' + esc(p.dateShort) + '</time>' +
               '<span aria-hidden="true">·</span>' +
-              '<span class="ref">' + esc(p.refShort) + '</span>' +
+              '<span class="ref">' + esc(field(p, 'refShort')) + '</span>' +
             '</span>' +
-            '<span class="card-title">' + esc(p.title) + '</span>' +
+            '<span class="card-title">' + esc(field(p, 'title')) + '</span>' +
           '</span>' +
           '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
             '<path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -394,33 +645,51 @@
   }
 
   function renderPost(p) {
-    const paras = p.meditation.split(/\n\s*\n/).map(function (t) {
+    const paras = field(p, 'meditation').split(/\n\s*\n/).map(function (t) {
       return '<p>' + esc(t) + '</p>';
     }).join('');
+    const summary = field(p, 'summary');
 
     postView.innerHTML =
-      '<div class="back-row"><a class="back" href="#" data-home>← 목록으로</a></div>' +
+      '<div class="back-row"><a class="back" href="#" data-home>' + esc(ui('back')) + '</a></div>' +
       '<article class="sheet">' +
         '<header class="post-head">' +
           '<div class="post-meta">' +
-            '<time datetime="' + p.iso + '">' + esc(p.dateFull) + '</time>' +
-            '<span class="badge">' + esc(p.ref) + '</span>' +
+            '<time datetime="' + p.iso + '">' + esc(field(p, 'dateFull')) + '</time>' +
+            '<span class="badge">' + esc(field(p, 'ref')) + '</span>' +
           '</div>' +
-          '<h2>' + esc(p.title) + '</h2>' +
-          (p.summary ? '<p class="lede">' + esc(p.summary) + '</p>' : '') +
+          '<h2>' + esc(field(p, 'title')) + '</h2>' +
+          (summary ? '<p class="lede-label">' + esc(ui('summary')) + '</p>' +
+                     '<p class="lede">' + esc(summary) + '</p>' : '') +
         '</header>' +
         '<figure class="hero">' +
-          '<img src="images/' + p.id + '.jpg" alt="' + esc(p.title) + ' 삽화" width="' + p.imgW + '" height="' + p.imgH + '" loading="eager" decoding="async" />' +
+          '<img src="images/' + p.id + '.jpg" alt="' + esc(field(p, 'title') + ' ' + ui('alt')) + '" width="' + p.imgW + '" height="' + p.imgH + '" loading="eager" decoding="async" />' +
         '</figure>' +
         '<section class="block">' +
-          '<h3 class="eyebrow">묵상</h3>' +
+          '<h3 class="eyebrow">' + esc(ui('meditation')) + '</h3>' +
           '<div class="prose">' + paras + '</div>' +
         '</section>' +
         '<section class="block block--scripture">' +
-          '<h3 class="eyebrow">성경 말씀</h3>' +
-          '<div class="verses">' + esc(p.scripture) + '</div>' +
+          '<h3 class="eyebrow">' + esc(ui('scripture')) + '</h3>' +
+          '<div class="verses">' + esc(field(p, 'scripture')) + '</div>' +
         '</section>' +
       '</article>';
+  }
+
+  function setLang(next) {
+    if (LANGS.indexOf(next) === -1 || next === lang) return;
+    lang = next;
+    try { window.localStorage.setItem(LANG_KEY, next); } catch (e) { /* 저장 실패는 무시 */ }
+    const scrollY = window.pageYOffset || 0;
+    applyChrome();
+    renderCards();
+    if (current.view === 'post' && current.id) {
+      const p = findPost(current.id);
+      if (p) {
+        renderPost(p);
+        window.scrollTo(0, scrollY);
+      }
+    }
   }
 
   function showHome() {
@@ -429,7 +698,7 @@
     homeView.hidden = false;
     postView.hidden = true;
     postView.innerHTML = '';
-    document.title = SITE_TITLE;
+    document.title = docTitle();
     if (changed) window.scrollTo(0, 0);
   }
 
@@ -440,7 +709,7 @@
     renderPost(p);
     homeView.hidden = true;
     postView.hidden = false;
-    document.title = p.title + ' · ' + SITE_TITLE;
+    document.title = docTitle();
     window.scrollTo(0, 0);
   }
 
@@ -469,6 +738,12 @@
   }
 
   document.addEventListener('click', function (e) {
+    const langBtn = e.target.closest('[data-lang]');
+    if (langBtn) {
+      e.preventDefault();
+      setLang(langBtn.getAttribute('data-lang'));
+      return;
+    }
     const homeLink = e.target.closest('[data-home]');
     if (homeLink) {
       e.preventDefault();
@@ -489,6 +764,7 @@
   window.addEventListener('hashchange', syncFromLocation);
 
   (function init() {
+    applyChrome();
     renderCards();
     const m = window.location.hash.match(/^#post-(.+)$/);
     const directId = m && findPost(m[1]) ? m[1] : null;
