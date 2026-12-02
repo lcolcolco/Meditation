@@ -8,7 +8,8 @@
 
 | 파일 | 설명 |
 | --- | --- |
-| `index.html` | 목록·상세 화면 (한 페이지, `#post-<id>` 해시 라우팅). UI 문구와 5편 본문의 `ko`/`en`/`zh` 번역이 모두 들어 있습니다 |
+| `index.html` | 목록·상세 화면 (한 페이지, `#post-<id>` 해시 라우팅). UI 문구와 6편 본문의 `ko`/`en`/`zh` 번역이 모두 들어 있습니다 |
+| `images/isa57.jpg` | 이사야서 57장 삽화 (2026.12.02) |
 | `images/isa55.jpg` | 이사야서 55장 삽화 (2026.11.29) |
 | `images/isa53.jpg` | 이사야서 53장 삽화 (2026.11.28) |
 | `images/isa52.jpg` | 이사야서 52장 삽화 (2026.11.26) |
@@ -25,6 +26,6 @@
 ## 메모
 
 - 서버나 데이터베이스 없이 정적 파일만으로 동작합니다. 로그인·글쓰기·삭제 기능은 두지 않았습니다.
-- 상세 화면은 `#post-isa55`처럼 해시로 열리며, 기기 뒤로가기를 누르면 목록으로 돌아옵니다.
+- 상세 화면은 `#post-isa57`처럼 해시로 열리며, 기기 뒤로가기를 누르면 목록으로 돌아옵니다.
 - 빌드는 `work/meditation-archive/build_site.py`가 만듭니다. 실행은 저장소 작업 폴더(`/workspace`)에서 `python3 work/meditation-archive/build_site.py`.
 - 새 묵상을 추가할 때: `images/`에 삽화와 썸네일을 넣고, `index.html`의 `POSTS` 배열 맨 앞에 항목을 더한 뒤 같은 항목의 `en`·`zh` 번역을 채웁니다. 빌드 스크립트로 만들 때는 `work/meditation-archive/translations.json`에 그 글의 `en`/`zh`를 함께 넣습니다(비어 있으면 빌드가 멈추고 알려 줍니다).
