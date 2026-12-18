@@ -406,7 +406,7 @@
   </div>
 
 <script>
-  const META = {"totalPosts": 16, "totalPages": 2, "pageSize": 10, "postPage": {"jer03": 1, "jer02": 1, "jer01": 1, "isa66": 1, "isa65": 1, "isa63": 1, "isa61": 1, "isa60": 1, "isa59": 1, "isa58": 1, "isa57": 2, "isa55": 2, "isa53": 2, "isa52": 2, "isa50": 2, "isa40": 2}};
+  const META = {"totalPosts": 16, "totalPages": 2, "pageSize": 10, "postPage": {"jer03": 1, "jer02": 1, "jer01": 1, "isa66": 1, "isa65": 1, "isa63": 1, "isa61": 1, "isa60": 1, "isa59": 1, "isa58": 1, "isa57": 2, "isa55": 2, "isa53": 2, "isa52": 2, "isa50": 2, "isa40": 2}, "v": 1797600516};
   const PAGE_CACHE = {};
 
   const UI = {
@@ -488,7 +488,7 @@
   function fetchPage(pageNum) {
     const n = Math.max(1, Math.min(pageNum || 1, META.totalPages || 1));
     if (PAGE_CACHE[n]) return Promise.resolve(PAGE_CACHE[n]);
-    return fetch('data/page-' + n + '.json')
+    return fetch('data/page-' + n + '.json?v=' + encodeURIComponent(META.v || ''))
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
